@@ -8,13 +8,14 @@ export function findActiveSetBonuses(
 ): SetBonus[] {
   const playerCardIdSet = new Set(playerCardIds);
 
-  return setBonuses.filter(
-    (setBonus) =>
-      setBonus.requirements.length > 0 &&
-      setBonus.requirements.every((requirement) =>
-        playerCardIdSet.has(requirement.playerCardId),
-      ),
-  );
+  return setBonuses.filter((setBonus) => {
+    const required =
+      setBonus.minimumStarterCount ?? setBonus.requirements.length;
+    const matches = setBonus.requirements.filter((requirement) =>
+      playerCardIdSet.has(requirement.playerCardId),
+    ).length;
+    return required > 0 && matches >= required;
+  });
 }
 
 export function toSetBonusResponse(setBonus: SetBonus): SetBonusResponseDto {
@@ -23,6 +24,8 @@ export function toSetBonusResponse(setBonus: SetBonus): SetBonusResponseDto {
     code: setBonus.code,
     name: setBonus.name,
     description: setBonus.description,
+    minimumStarterCount:
+      setBonus.minimumStarterCount ?? setBonus.requirements.length,
     requiredPlayerCardIds: setBonus.requirements
       .map((requirement) => requirement.playerCardId)
       .sort((left, right) => left - right),

@@ -16,11 +16,61 @@ import { CareerInitialization } from './career-initialization.types';
 import { ClubCatalogResponseDto } from './dto/club-response.dto';
 import { Club } from './entities/club.entity';
 
-export function readClubCatalog(manager: EntityManager): Promise<Club[]> {
-  return manager.find(Club, {
+type CatalogClub = Club & {
+  managedRoster?: { label: string; rosters: Club['rosters'] };
+};
+
+export async function readClubCatalog(
+  manager: EntityManager,
+): Promise<CatalogClub[]> {
+  const clubs: CatalogClub[] = await manager.find(Club, {
     relations: { rosters: { playerCard: { player: true, theme: true } } },
     order: { code: 'ASC', rosters: { id: 'ASC' } },
   });
+  const edg = clubs.find((club) => club.enabled && club.code === 'EDG');
+  if (!edg) return clubs;
+  const champions = await manager.find(PlayerCard, {
+    where: { theme: { code: 'WORLDS_2021_EDG' }, cardYear: 2021 },
+    relations: { player: true, theme: true },
+  });
+  const byPosition = new Map(
+    champions.map((card) => [card.mainPosition, card]),
+  );
+  if (
+    champions.length === STARTER_POSITIONS.length &&
+    STARTER_POSITIONS.every((position) => byPosition.has(position))
+  ) {
+    const starters = edg.rosters.filter(
+      (slot) => slot.role === RosterRole.STARTER,
+    );
+    const championIds = new Set(champions.map((card) => card.id));
+    const benches = edg.rosters.filter(
+      (slot) =>
+        slot.role === RosterRole.BENCH && !championIds.has(slot.playerCardId),
+    );
+    const reserves = starters
+      .filter((slot) => !championIds.has(slot.playerCardId))
+      .slice(0, Math.max(0, MAX_BENCH_PLAYERS - benches.length))
+      .map((slot) => ({
+        ...slot,
+        role: RosterRole.BENCH,
+        position: null,
+        championArchetype: null,
+      }));
+    edg.managedRoster = {
+      label: '2021 EDG 테스트',
+      rosters: [
+        ...starters.map((slot) => {
+          if (!slot.position) return slot;
+          const playerCard = byPosition.get(slot.position)!;
+          return { ...slot, playerCard, playerCardId: playerCard.id };
+        }),
+        ...benches,
+        ...reserves,
+      ],
+    };
+  }
+  return clubs;
 }
 
 export function assessClubCatalog(clubs: Club[]): {
@@ -133,7 +183,7 @@ export function assessClubCatalog(clubs: Club[]): {
 }
 
 export function buildClubCareer(
-  clubs: Club[],
+  clubs: CatalogClub[],
   clubCode: string,
 ): CareerInitialization {
   const selectedClub = clubs.find((club) => club.code === clubCode);
@@ -151,6 +201,11 @@ export function buildClubCareer(
     autoSchedule: true,
     teams: clubs
       .filter((club) => club.enabled)
+      .map((club) =>
+        club === selectedClub && club.managedRoster
+          ? { ...club, rosters: club.managedRoster.rosters }
+          : club,
+      )
       .map((club) => ({
         code: club.code,
         clubCode: club.code,
@@ -182,7 +237,9 @@ export function buildClubCareer(
   };
 }
 
-export function toClubCatalogResponse(clubs: Club[]): ClubCatalogResponseDto {
+export function toClubCatalogResponse(
+  clubs: CatalogClub[],
+): ClubCatalogResponseDto {
   const { reason, clubReasons } = assessClubCatalog(clubs);
   // Disabled templates stay internal so old saves need no destructive cleanup.
   // An enabled but incomplete club must remain visible with its blocking reason.
@@ -193,7 +250,7 @@ export function toClubCatalogResponse(clubs: Club[]): ClubCatalogResponseDto {
     ready: reason === null,
     unavailableReason: reason,
     clubs: activeClubs.map((club) => {
-      const roster = (club.rosters ?? []).filter(
+      const roster = (club.managedRoster?.rosters ?? club.rosters ?? []).filter(
         (entry) => entry.playerCard?.player && entry.playerCard.theme,
       );
       const starters = roster
@@ -220,6 +277,7 @@ export function toClubCatalogResponse(clubs: Club[]): ClubCatalogResponseDto {
       return {
         code: club.code,
         name: club.name,
+        managedRosterLabel: club.managedRoster?.label ?? null,
         region: club.region,
         logoUrl: club.logoUrl ?? null,
         selectable: unavailableReason === null,

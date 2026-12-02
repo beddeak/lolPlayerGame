@@ -4,12 +4,19 @@
     {
       "code": "WORLDS_2021_TEST",
       "name": "2021 Worlds Legend · TEST",
+      "legendEnabled": false,
       "description": "BLG 벤치 카드 표시 테스트. 스탯은 2026 Viper의 임시 복사값이며 정식 레전드 밸런스가 아님."
     },
     {
       "code": "DEV_2026",
       "name": "2026 Season",
       "description": "2026 시즌 기본 선수 카드"
+    },
+    {
+      "code": "WORLDS_2021_EDG",
+      "name": "2021 월즈 우승 · EDward Gaming",
+      "description": "레이캬비크에서 우승한 EDG의 월즈 결승 선발 5인. 능력치는 게임 밸런스를 위한 설정값이다.",
+      "legendEnabled": true
     }
   ],
   "playerCards": [
@@ -31,6 +38,101 @@
       "mental": 100,
       "championPool": 100,
       "potential": 119
+    },
+    {
+      "key": "edg_flandre_worlds_2021",
+      "nickname": "Flandre",
+      "nationality": "CN",
+      "themeCode": "WORLDS_2021_EDG",
+      "cardYear": 2021,
+      "startingAge": 23,
+      "mainPosition": "TOP",
+      "imageUrl": "/player-cards/2021flandreEDG.png",
+      "mechanics": 93,
+      "gameSense": 94,
+      "laning": 92,
+      "teamFight": 96,
+      "macro": 95,
+      "teamPlay": 96,
+      "mental": 95,
+      "championPool": 98,
+      "potential": 101
+    },
+    {
+      "key": "edg_jiejie_worlds_2021",
+      "nickname": "Jiejie",
+      "nationality": "CN",
+      "themeCode": "WORLDS_2021_EDG",
+      "cardYear": 2021,
+      "startingAge": 20,
+      "mainPosition": "JUNGLE",
+      "imageUrl": "/player-cards/2021jiejieEDG.png",
+      "mechanics": 95,
+      "gameSense": 98,
+      "laning": 91,
+      "teamFight": 99,
+      "macro": 97,
+      "teamPlay": 98,
+      "mental": 97,
+      "championPool": 94,
+      "potential": 103
+    },
+    {
+      "key": "edg_scout_worlds_2021",
+      "nickname": "Scout",
+      "nationality": "KR",
+      "themeCode": "WORLDS_2021_EDG",
+      "cardYear": 2021,
+      "startingAge": 23,
+      "mainPosition": "MID",
+      "imageUrl": "/player-cards/2021scoutEDG.png",
+      "mechanics": 100,
+      "gameSense": 99,
+      "laning": 99,
+      "teamFight": 99,
+      "macro": 98,
+      "teamPlay": 97,
+      "mental": 99,
+      "championPool": 99,
+      "potential": 105
+    },
+    {
+      "key": "edg_viper_worlds_2021",
+      "nickname": "Viper",
+      "nationality": "KR",
+      "themeCode": "WORLDS_2021_EDG",
+      "cardYear": 2021,
+      "startingAge": 21,
+      "mainPosition": "ADC",
+      "imageUrl": "/player-cards/2021viperEDG.png",
+      "mechanics": 100,
+      "gameSense": 98,
+      "laning": 99,
+      "teamFight": 100,
+      "macro": 96,
+      "teamPlay": 98,
+      "mental": 98,
+      "championPool": 99,
+      "potential": 105
+    },
+    {
+      "key": "edg_meiko_worlds_2021",
+      "nickname": "Meiko",
+      "nationality": "CN",
+      "themeCode": "WORLDS_2021_EDG",
+      "cardYear": 2021,
+      "startingAge": 23,
+      "mainPosition": "SUPPORT",
+      "imageUrl": "/player-cards/2021meikoEDG.png",
+      "mechanics": 95,
+      "gameSense": 100,
+      "laning": 95,
+      "teamFight": 98,
+      "macro": 100,
+      "teamPlay": 100,
+      "mental": 98,
+      "championPool": 98,
+      "potential": 104
     },
     {
       "key": "t1_doran_2025",
@@ -5202,7 +5304,80 @@
       "potential": 88
     }
   ],
-  "setBonuses": [],
+  "setBonuses": [
+    {
+      "code": "WORLDS_2021_EDG_2",
+      "name": "2021 EDG · 2인 호흡",
+      "description": "2021 EDG 우승 카드 2명 이상 선발 시 팀 케미 +2, 팀플레이 +1. 하위 단계와 누적됩니다.",
+      "requiredPlayerCardKeys": [
+        "edg_flandre_worlds_2021",
+        "edg_jiejie_worlds_2021",
+        "edg_scout_worlds_2021",
+        "edg_viper_worlds_2021",
+        "edg_meiko_worlds_2021"
+      ],
+      "minimumStarterCount": 2,
+      "chemistryBonus": 2,
+      "laningBonus": 0,
+      "teamFightBonus": 0,
+      "macroBonus": 0,
+      "teamPlayBonus": 1
+    },
+    {
+      "code": "WORLDS_2021_EDG_3",
+      "name": "2021 EDG · 3인 호흡",
+      "description": "2021 EDG 우승 카드 3명 이상 선발 시 팀 케미 +2, 팀플레이 +1. 하위 단계와 누적됩니다.",
+      "requiredPlayerCardKeys": [
+        "edg_flandre_worlds_2021",
+        "edg_jiejie_worlds_2021",
+        "edg_scout_worlds_2021",
+        "edg_viper_worlds_2021",
+        "edg_meiko_worlds_2021"
+      ],
+      "minimumStarterCount": 3,
+      "chemistryBonus": 2,
+      "laningBonus": 0,
+      "teamFightBonus": 0,
+      "macroBonus": 0,
+      "teamPlayBonus": 1
+    },
+    {
+      "code": "WORLDS_2021_EDG_4",
+      "name": "2021 EDG · 4인 호흡",
+      "description": "2021 EDG 우승 카드 4명 이상 선발 시 팀 케미 +2, 팀플레이 +1. 하위 단계와 누적됩니다.",
+      "requiredPlayerCardKeys": [
+        "edg_flandre_worlds_2021",
+        "edg_jiejie_worlds_2021",
+        "edg_scout_worlds_2021",
+        "edg_viper_worlds_2021",
+        "edg_meiko_worlds_2021"
+      ],
+      "minimumStarterCount": 4,
+      "chemistryBonus": 2,
+      "laningBonus": 0,
+      "teamFightBonus": 0,
+      "macroBonus": 0,
+      "teamPlayBonus": 1
+    },
+    {
+      "code": "WORLDS_2021_EDG_5",
+      "name": "2021 EDG · 5인 우승 라인업",
+      "description": "2021 EDG 우승 카드 5명 이상 선발 시 팀 케미 +2, 팀플레이 +1, 한타 +2, 운영 +1. 하위 단계와 누적됩니다.",
+      "requiredPlayerCardKeys": [
+        "edg_flandre_worlds_2021",
+        "edg_jiejie_worlds_2021",
+        "edg_scout_worlds_2021",
+        "edg_viper_worlds_2021",
+        "edg_meiko_worlds_2021"
+      ],
+      "minimumStarterCount": 5,
+      "chemistryBonus": 2,
+      "laningBonus": 0,
+      "teamFightBonus": 2,
+      "macroBonus": 1,
+      "teamPlayBonus": 1
+    }
+  ],
   "teams": [
     {
       "code": "T1",

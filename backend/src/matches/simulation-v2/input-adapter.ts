@@ -230,6 +230,14 @@ export function createEngineInput(options: EngineInputOptions): EngineInput {
         'Invalid simulation input: exactly five unique starter positions required',
       );
     const side: Side = team.teamId === options.blueTeamId ? 'BLUE' : 'RED';
+    const bonuses = team.activeSetBonuses.reduce((total, bonus) => ({
+      chemistry: total.chemistry + bonus.chemistryBonus,
+      laning: total.laning + bonus.laningBonus,
+      teamFight: total.teamFight + bonus.teamFightBonus,
+      macro: total.macro + bonus.macroBonus,
+      teamPlay: total.teamPlay + bonus.teamPlayBonus,
+    }), { chemistry: 0, laning: 0, teamFight: 0, macro: 0, teamPlay: 0 });
+    const effectiveChemistry = bound(team.chemistry + bonuses.chemistry, 0, 100);
     for (const position of positions) {
       const player = team.players.find(
         (candidate) => candidate.position === position,
@@ -248,6 +256,12 @@ export function createEngineInput(options: EngineInputOptions): EngineInput {
           `Invalid simulation input: missing champion assignment ${position}`,
         );
       const feedback = player.feedback ? { ...player.feedback } : null;
+      const playerStats = Object.fromEntries(
+        PLAYER_CARD_BASE_STAT_FIELDS.map((key) => [key, player[key]]),
+      ) as ActorInput['playerStats'];
+      for (const stat of ['laning', 'teamFight', 'macro', 'teamPlay'] as const) {
+        playerStats[stat] = bound(player[stat] + bonuses[stat], 0, PLAYER_CARD_STAT_MAX);
+      }
       const effectiveForm = bound(player.form + (feedback?.form ?? 0), 0, 100);
       const effectiveMental = bound(
         player.mental + (feedback?.mental ?? 0),
@@ -257,7 +271,8 @@ export function createEngineInput(options: EngineInputOptions): EngineInput {
       const rawExecution =
         ((player.mechanics * 0.5 +
           player.gameSense * 0.3 +
-          player.laning * 0.2) /
+          playerStats.laning * 0.2 +
+          (playerStats.teamFight - player.teamFight) * 0.2) /
           100) *
           (0.75 + player.condition * 0.0025) +
         (effectiveForm - 50) / 1000 +
@@ -272,6 +287,14 @@ export function createEngineInput(options: EngineInputOptions): EngineInput {
         (player.roleProficiency === null
           ? 1
           : 0.94 + (0.06 * player.roleProficiency) / 100);
+      const teamwork = rounded(bound(
+        (playerStats.teamPlay / PLAYER_CARD_STAT_MAX) * 0.7 +
+        (effectiveChemistry / 100) * 0.3, 0, 1,
+      ));
+      const setTeamworkGain = rounded(
+        ((playerStats.teamPlay - player.teamPlay) / PLAYER_CARD_STAT_MAX) * 0.7 +
+        ((effectiveChemistry - team.chemistry) / 100) * 0.3,
+      );
       actors.push({
         actorId: `game:${context.gameId}:team:${team.teamId}:player:${player.careerPlayerId}`,
         careerPlayerId: player.careerPlayerId,
@@ -280,9 +303,7 @@ export function createEngineInput(options: EngineInputOptions): EngineInput {
         position,
         championId: pick.championId,
         profile: createCombatProfile(pick.championId),
-        playerStats: Object.fromEntries(
-          PLAYER_CARD_BASE_STAT_FIELDS.map((key) => [key, player[key]]),
-        ) as ActorInput['playerStats'],
+        playerStats,
         form: player.form,
         condition: player.condition,
         positionProficiency: player.positionProficiency,
@@ -308,14 +329,8 @@ export function createEngineInput(options: EngineInputOptions): EngineInput {
             1,
           ),
         ),
-        teamwork: rounded(
-          bound(
-            (player.teamPlay / PLAYER_CARD_STAT_MAX) * 0.7 +
-              (team.chemistry / 100) * 0.3,
-            0,
-            1,
-          ),
-        ),
+        teamwork,
+        ...(setTeamworkGain > 0 ? { setTeamworkGain } : {}),
         sourcePlayer: jsonSnapshot(player),
       });
     }
@@ -323,7 +338,7 @@ export function createEngineInput(options: EngineInputOptions): EngineInput {
       teamId: team.teamId,
       side,
       strategy: team.teamStrategy,
-      chemistry: team.chemistry,
+      chemistry: effectiveChemistry,
       strategyProficiency: team.strategyProficiency,
       sourceTeam: jsonSnapshot(team),
     };

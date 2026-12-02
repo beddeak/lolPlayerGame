@@ -5,13 +5,19 @@ import type { ClubSeedData } from './club-catalog.seed';
 export interface DevelopmentSeedData {
   startYear: number;
   managedTeamCode?: string;
-  themes: Array<{ code: string; name: string; description: string | null }>;
+  themes: Array<{
+    code: string;
+    name: string;
+    description: string | null;
+    legendEnabled?: boolean;
+  }>;
   playerCards: DevelopmentPlayerCardData[];
   setBonuses: Array<{
     code: string;
     name: string;
     description: string | null;
     requiredPlayerCardKeys: string[];
+    minimumStarterCount?: number;
     chemistryBonus: number;
     laningBonus: number;
     teamFightBonus: number;

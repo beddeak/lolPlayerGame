@@ -6,9 +6,16 @@ import {
   type FormEvent,
 } from "react";
 import { apiRequest } from "./api";
+import PlayerCardArtwork, { CardArtworkFace } from "./PlayerCardArtwork";
+import PlayerCardFrame from "./PlayerCardFrame";
+import ClubLogo from "./ClubLogo";
+import { artworkStats, hasCardArtwork } from "./card-artwork";
+import { EDG_WORLDS_THEME, getEdgSynergy, useEdgSynergyCatalog } from "./edg-synergy";
 import { DEFAULT_ANNUAL_SALARY, formatMoney } from "./money";
+import { POSITIONS } from "./types";
 import type {
   Career,
+  CareerTeam,
   ContractOffer,
   ContractRole,
   ContractTerms,
@@ -46,6 +53,80 @@ const INITIAL_TERMS: ContractTerms = {
   starterGuarantee: false,
   promises: [],
 };
+
+function LegendRecruitCard({ player }: { player: LegendMarketPlayer }) {
+  const [failedArtwork, setFailedArtwork] = useState<string | null>(null);
+  const imageUrl = player.imageUrl === failedArtwork ? null : player.imageUrl;
+  if (imageUrl && hasCardArtwork(player)) {
+    return (
+      <CardArtworkFace
+        imageUrl={imageUrl}
+        nickname={player.nickname}
+        year={player.cardYear}
+        overall={player.overall}
+        stats={player.stats && artworkStats(player.stats)}
+        onError={() => setFailedArtwork(imageUrl)}
+      />
+    );
+  }
+  return (
+    <PlayerCardFrame
+      card={{ imageUrl, mainPosition: player.position, player: { nickname: player.nickname } }}
+      overall={player.overall}
+      legendSeason={player.cardYear}
+    />
+  );
+}
+
+function ownedEdgLineup(team: CareerTeam | undefined) {
+  if (!team || (team.clubCode || team.code) !== "EDG") return [];
+  const players = [...team.starters, ...team.benches]
+    .map((slot) => slot.careerPlayer)
+    .filter(({ playerCard }) => playerCard.theme.code === EDG_WORLDS_THEME && hasCardArtwork(playerCard));
+  const unique = new Map(players.map((player) => [player.playerCard.imageUrl, player]));
+  if (unique.size !== POSITIONS.length) return [];
+  return [...unique.values()].sort((a, b) =>
+    POSITIONS.indexOf(a.playerCard.mainPosition) - POSITIONS.indexOf(b.playerCard.mainPosition),
+  );
+}
+
+function EdgHeading({ detail }: { detail: string }) {
+  return (
+    <header className="edg-market-heading">
+      <span aria-hidden="true" className="edg-market-shield"><ClubLogo club={{ code: "EDG" }} /></span>
+      <div>
+        <p>EDWARD GAMING · WORLDS 2021</p>
+        <h2>레이캬비크의 기사단</h2>
+        <span>2021 월드 챔피언십 우승 로스터</span>
+      </div>
+      <small>{detail}</small>
+    </header>
+  );
+}
+
+function EdgMarketSynergy({ team }: { team: CareerTeam }) {
+  const catalog = useEdgSynergyCatalog(true);
+  const synergy = getEdgSynergy(team, catalog);
+  return (
+    <section className="edg-market-synergy" aria-label="EDG 선발 시너지">
+      <header>
+        <h3>선발 시너지</h3>
+        <span>내 구단 선발 <strong>{synergy.count} / 5</strong></span>
+      </header>
+      {synergy.tiers.length > 0 && (
+        <ol>
+          {synergy.tiers.map(({ minimumStarterCount, totals }) => (
+            <li key={minimumStarterCount} className={synergy.count >= minimumStarterCount ? "is-active" : ""}>
+              <strong>{minimumStarterCount}명</strong>
+              <span>케미 +{totals.chemistryBonus} · 팀플레이 +{totals.teamPlayBonus}</span>
+              {totals.teamFightBonus > 0 && <span>한타 +{totals.teamFightBonus} · 운영 +{totals.macroBonus}</span>}
+            </li>
+          ))}
+        </ol>
+      )}
+    </section>
+  );
+}
 
 export default function LegendEventsView({
   embedded = false,
@@ -105,6 +186,8 @@ export default function LegendEventsView({
   const events = [...(data?.events ?? [])].sort(
     (a, b) => b.revealedDate.localeCompare(a.revealedDate) || b.id - a.id,
   );
+  const managed = career.teams.find((team) => team.isUserControlled);
+  const edgCollection = events.some((event) => event.theme.code === EDG_WORLDS_THEME) ? [] : ownedEdgLineup(managed);
   const players = events.flatMap((event) => event.players);
   const selected =
     players.find((player) => player.careerPlayerId === selectedId) ??
@@ -201,7 +284,7 @@ export default function LegendEventsView({
     <section className="legend-market">
       {!embedded && (
         <div className="legend-nav">
-          <button onClick={onBack}>← 구단 사무실</button>
+          <button onClick={onBack}>← 구단 홈</button>
           <button onClick={onOpenSeason}>시즌 허브 →</button>
         </div>
       )}
@@ -240,7 +323,7 @@ export default function LegendEventsView({
             다시 불러오기
           </button>
         </div>
-      ) : events.length === 0 ? (
+      ) : events.length === 0 && edgCollection.length === 0 ? (
         <div className="legend-empty">
           <span>LEGENDS ARCHIVE</span>
           <h2>아직 공개된 이벤트가 없습니다.</h2>
@@ -248,53 +331,46 @@ export default function LegendEventsView({
           <button onClick={onOpenSeason}>시즌 허브로 돌아가기</button>
         </div>
       ) : (
-        <div className="legend-layout">
+        <div className={`legend-layout${selected ? "" : " legend-layout--collection"}`}>
           <div className="legend-events">
+            {edgCollection.length > 0 && managed && (
+              <section className="legend-event legend-event--edg" aria-label="내 구단 2021 EDG 컬렉션">
+                <EdgHeading detail="내 구단 컬렉션" />
+                <div className="legend-cards">
+                  {edgCollection.map((player) => (
+                    <figure key={player.id} className="edg-owned-card">
+                      <PlayerCardArtwork card={player.playerCard} player={player} />
+                      <figcaption>{managed.code} 소속 · {player.playerCard.mainPosition}</figcaption>
+                    </figure>
+                  ))}
+                </div>
+                <EdgMarketSynergy team={managed} />
+              </section>
+            )}
             {events.map((legend) => (
-              <section className="legend-event" key={legend.id}>
-                <div className="legend-event-heading">
+              <section className={`legend-event${legend.theme.code === EDG_WORLDS_THEME ? " legend-event--edg" : ""}`} key={legend.id}>
+                {legend.theme.code === EDG_WORLDS_THEME ? (
+                  <EdgHeading detail={`${legend.revealedDate} 공개`} />
+                ) : <div className="legend-event-heading">
                   <div>
                     <p>{legend.seasonYear} OFFSEASON</p>
                     <h2>{legend.theme.name}</h2>
                   </div>
                   <span>{legend.revealedDate} 공개</span>
-                </div>
+                </div>}
                 <div className="legend-cards">
                   {legend.players.map((player) => (
                     <button
                       key={player.careerPlayerId}
                       disabled={busy}
                       className={`legend-player-card ${selected?.careerPlayerId === player.careerPlayerId ? "selected" : ""}`}
+                      aria-label={`${player.nickname} · ${player.cardYear} · ${player.position} · OVR ${player.overall} · ${player.currentTeam ? player.currentTeam.code + " 소속" : "FREE AGENT"}`}
                       onClick={() => select(player)}
                       aria-pressed={
                         selected?.careerPlayerId === player.careerPlayerId
                       }
                     >
-                      <div className="legend-card-rating">
-                        <strong>{player.overall}</strong>
-                        <span>{player.position}</span>
-                      </div>
-                      <div className="legend-card-portrait">
-                        <span aria-hidden="true">
-                          {player.nickname.slice(0, 1)}
-                        </span>
-                        {player.imageUrl && (
-                          <img
-                            src={player.imageUrl}
-                            alt=""
-                            loading="lazy"
-                            onError={(event) => {
-                              event.currentTarget.style.display = "none";
-                            }}
-                          />
-                        )}
-                      </div>
-                      <span className="legend-card-year">
-                        {player.cardYear} SEASON
-                      </span>
-                      <strong className="legend-card-name">
-                        {player.nickname}
-                      </strong>
+                      <LegendRecruitCard player={player} />
                       <span
                         className={`legend-card-status ${player.currentTeam ? "signed" : ""}`}
                       >
@@ -305,11 +381,12 @@ export default function LegendEventsView({
                     </button>
                   ))}
                 </div>
+                {legend.theme.code === EDG_WORLDS_THEME && managed && <EdgMarketSynergy team={managed} />}
               </section>
             ))}
           </div>
           {selected && (
-            <aside className="legend-negotiation">
+            <aside className={`legend-negotiation${selectedEvent?.theme.code === EDG_WORLDS_THEME ? " legend-negotiation--edg" : ""}`}>
               <div className="legend-target">
                 <p>{selectedEvent?.theme.name}</p>
                 <span>

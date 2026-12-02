@@ -191,7 +191,7 @@ describe('Legend event lifecycle', () => {
               currentTeamId: null,
               currentMechanics: 80,
               currentGameSense: 80,
-              currentLaning: 80,
+              currentLaning: 96,
               currentTeamFight: 80,
               currentMacro: 80,
               currentTeamPlay: 80,
@@ -219,7 +219,19 @@ describe('Legend event lifecycle', () => {
       'secret',
     ])
       expect(json).not.toContain(secret);
-    expect(result.events[0].players[0].overall).toBe(80);
+    expect(result.events[0].players[0]).toMatchObject({
+      overall: 82,
+      stats: {
+        mechanics: 80,
+        gameSense: 80,
+        laning: 96,
+        teamFight: 80,
+        macro: 80,
+        teamPlay: 80,
+        mental: 80,
+        championPool: 80,
+      },
+    });
     expect(manager.save).not.toHaveBeenCalled();
     expect(ai.prepareInterests).not.toHaveBeenCalled();
   });

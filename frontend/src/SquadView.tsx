@@ -2,14 +2,16 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { DragEvent } from "react";
 import ClubLogo from "./ClubLogo";
 import PlayerCardArtwork from "./PlayerCardArtwork";
+import PlayerCardFrame from "./PlayerCardFrame";
 import { hasCardArtwork } from "./card-artwork";
+import { EDG_WORLDS_THEME, getEdgSynergy, useEdgSynergyCatalog } from "./edg-synergy";
 import { playerForPositionDisplay } from "./position-fit";
 import { REGIONS } from "./types";
 import type {
   Career,
   CareerPlayer,
   CareerRoster,
-  PlayerCard,
+  CareerTeam,
   Position,
   Region,
 } from "./types";
@@ -23,20 +25,6 @@ const POSITION_LABELS: Record<Position, string> = {
   MID: "MID",
   ADC: "ADC",
   SUPPORT: "SUP",
-};
-
-const FALLBACK_IMAGES: Record<Position, [string, string]> = {
-  TOP: ["/player-cards/dev-blue-top.svg", "/player-cards/dev-red-top.svg"],
-  JUNGLE: [
-    "/player-cards/dev-blue-jungle.svg",
-    "/player-cards/dev-red-jungle.svg",
-  ],
-  MID: ["/player-cards/dev-blue-mid.svg", "/player-cards/dev-red-mid.svg"],
-  ADC: ["/player-cards/dev-blue-adc.svg", "/player-cards/dev-red-adc.svg"],
-  SUPPORT: [
-    "/player-cards/dev-blue-support.svg",
-    "/player-cards/dev-red-support.svg",
-  ],
 };
 
 const DETAIL_STATS = [
@@ -347,6 +335,9 @@ export default function SquadView({
           </div>
           <div className="squad-workspace">
             <main className="squad-board">
+              {allRosters.some((slot) => slot.careerPlayer.playerCard.theme.code === EDG_WORLDS_THEME) && (
+                <EdgSquadSynergy team={selectedTeam} />
+              )}
               <div className="squad-section-heading">
                 <div>
                   <span>STARTING LINEUP</span>
@@ -360,7 +351,7 @@ export default function SquadView({
 
               <div className="squad-starting-scroll">
                 <div className="starting-card-row" aria-label="선발 5명">
-                  {POSITIONS.map((position, index) => {
+                  {POSITIONS.map((position) => {
                     const roster = selectedTeam.starters.find(
                       (slot) => slot.starterPosition === position,
                     );
@@ -375,7 +366,7 @@ export default function SquadView({
                         {roster ? (
                           <SquadPlayerCard
                             roster={roster}
-                            imageIndex={index}
+                            club={selectedTeam}
                             selected={
                               selectedRoster?.careerPlayer.id ===
                               roster.careerPlayer.id
@@ -410,7 +401,7 @@ export default function SquadView({
 
                 {(selectedTeam.benches?.length ?? 0) > 0 ? (
                   <div className="bench-card-row">
-                    {selectedTeam.benches.map((roster, index) => (
+                    {selectedTeam.benches.map((roster) => (
                       <div
                         key={roster.id}
                         className={`squad-drop-slot squad-bench-slot${draggedPlayerId !== null ? " is-drag-active" : ""}`}
@@ -420,7 +411,7 @@ export default function SquadView({
                       >
                         <SquadPlayerCard
                           roster={roster}
-                          imageIndex={index + selectedTeam.starters.length}
+                          club={selectedTeam}
                           selected={
                             selectedRoster?.careerPlayer.id ===
                             roster.careerPlayer.id
@@ -448,7 +439,7 @@ export default function SquadView({
 
             <aside className="squad-detail-panel">
               {selectedRoster ? (
-                <SquadPlayerDetail roster={selectedRoster} />
+                <SquadPlayerDetail roster={selectedRoster} club={selectedTeam} />
               ) : (
                 <p>선수를 선택하세요.</p>
               )}
@@ -510,6 +501,12 @@ export default function SquadView({
                           ? "배치 저장 중…"
                           : `${POSITION_LABELS[swapPosition]} 선발로 배치`}
                       </button>
+                      {!swapping &&
+                        selectedRoster.starterPosition === swapPosition && (
+                          <p className="disabled-reason">
+                            이미 이 자리의 선발입니다. 다른 자리를 고르세요.
+                          </p>
+                        )}
                     </form>
                   )}
                   {swapMessage && (
@@ -532,9 +529,43 @@ export default function SquadView({
   );
 }
 
+function EdgSquadSynergy({ team }: { team: CareerTeam }) {
+  const catalog = useEdgSynergyCatalog(true);
+  const { count, activeCount, totals, next } = getEdgSynergy(team, catalog);
+  const stats = [
+    ["팀 케미", "chemistryBonus"],
+    ["팀플레이", "teamPlayBonus"],
+    ["한타", "teamFightBonus"],
+    ["운영", "macroBonus"],
+  ] as const;
+  return (
+    <section className="squad-edg-synergy" aria-label="2021 EDG 월즈 시너지" aria-live="polite">
+      <div className="squad-edg-synergy-heading">
+        <h3>2021 EDG 월즈 시너지</h3>
+        <span>선발 <b>{count} / 5</b>명</span>
+      </div>
+      {activeCount > 0 && (
+        <dl className="squad-edg-bonuses" aria-label="경기에 적용되는 보너스">
+          {stats.filter(([, key]) => totals[key] > 0).map(([name, key]) => (
+            <div key={key}><dt>{name}</dt><dd>+{totals[key]}</dd></div>
+          ))}
+        </dl>
+      )}
+      {next && (
+        <p>
+          {next.minimumStarterCount}명 선발 시 {stats
+            .filter(([, key]) => next.totals[key] > 0)
+            .map(([name, key]) => `${name} +${next.totals[key]}`)
+            .join(" · ")}
+        </p>
+      )}
+    </section>
+  );
+}
+
 function SquadPlayerCard({
   roster,
-  imageIndex,
+  club,
   selected,
   onSelect,
   draggable,
@@ -543,7 +574,7 @@ function SquadPlayerCard({
   compact = false,
 }: {
   roster: CareerRoster;
-  imageIndex: number;
+  club: CareerTeam;
   selected: boolean;
   onSelect: () => void;
   draggable: boolean;
@@ -559,7 +590,7 @@ function SquadPlayerCard({
 
   return (
     <button
-      className={`squad-player-card ${selected ? "selected" : ""} ${compact ? "compact" : ""}`}
+      className={`squad-player-card squad-player-card--framed ${selected ? "selected" : ""} ${compact ? "compact" : ""}`}
       type="button"
       onClick={onSelect}
       draggable={draggable}
@@ -568,24 +599,16 @@ function SquadPlayerCard({
       aria-pressed={selected}
       aria-label={`${card.player.nickname} 선수 상세 보기`}
     >
-      <div className="squad-card-topline">
-        <div>
-          <strong>{calculateOverall(player)}</strong>
-          <span>OVR</span>
-        </div>
-        <em>
-          {POSITION_LABELS[roster.starterPosition ?? player.currentPosition]}
-        </em>
-      </div>
       {hasCardArtwork(card) ? (
         <PlayerCardArtwork card={card} player={player} />
       ) : (
-        <img src={cardImage(card, imageIndex)} alt="" draggable={false} />
+        <PlayerCardFrame
+          card={card}
+          overall={calculateOverall(player)}
+          position={roster.starterPosition ?? player.currentPosition}
+          club={club}
+        />
       )}
-      <div className="squad-card-name">
-        <strong>{card.player.nickname}</strong>
-        <span>{card.player.nationality}</span>
-      </div>
       <div className="squad-card-mini-stats">
         <span>
           LAN <strong>{player.currentLaning}</strong>
@@ -598,7 +621,13 @@ function SquadPlayerCard({
   );
 }
 
-function SquadPlayerDetail({ roster }: { roster: CareerRoster }) {
+function SquadPlayerDetail({
+  roster,
+  club,
+}: {
+  roster: CareerRoster;
+  club: CareerTeam;
+}) {
   const player = playerForPositionDisplay(
     roster.careerPlayer,
     roster.starterPosition,
@@ -629,9 +658,11 @@ function SquadPlayerDetail({ roster }: { roster: CareerRoster }) {
         {hasCardArtwork(card) ? (
           <PlayerCardArtwork card={card} player={player} />
         ) : (
-          <img
-            src={cardImage(card, player.id)}
-            alt={`${card.player.nickname} 선수 카드`}
+          <PlayerCardFrame
+            card={card}
+            overall={calculateOverall(player)}
+            position={roster.starterPosition ?? player.currentPosition}
+            club={club}
           />
         )}
       </div>
@@ -695,8 +726,4 @@ function calculateOverall(player: CareerPlayer) {
       player.currentChampionPool) /
       8,
   );
-}
-
-function cardImage(card: PlayerCard, index: number) {
-  return card.imageUrl || FALLBACK_IMAGES[card.mainPosition][index % 2];
 }

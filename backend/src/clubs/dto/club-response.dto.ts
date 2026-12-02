@@ -5,6 +5,7 @@ import { Position } from '../../players/enums/position.enum';
 export class ClubResponseDto {
   code!: string;
   name!: string;
+  managedRosterLabel!: string | null;
   region!: Region;
   logoUrl!: string | null;
   selectable!: boolean;

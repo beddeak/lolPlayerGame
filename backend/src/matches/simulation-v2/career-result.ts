@@ -141,7 +141,7 @@ export function adaptTacticalResult(
       teamCode: source.teamCode,
       teamStrategy: source.teamStrategy,
       strategyProficiency: team.strategyProficiency,
-      chemistry: team.chemistry,
+      chemistry: source.chemistry,
       effectiveChemistry: team.chemistry,
       activeSetBonuses: structuredClone(source.activeSetBonuses),
       // The tactical engine has no legacy additive performance equation.

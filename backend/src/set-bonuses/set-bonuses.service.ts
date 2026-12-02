@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   ConflictException,
   Injectable,
   NotFoundException,
@@ -24,6 +25,14 @@ export class SetBonusesService {
   ) {}
 
   async create(dto: CreateSetBonusDto): Promise<SetBonusResponseDto> {
+    if (
+      dto.minimumStarterCount != null &&
+      dto.minimumStarterCount > dto.requiredPlayerCardIds.length
+    ) {
+      throw new BadRequestException(
+        'Minimum starters exceeds the eligible card count',
+      );
+    }
     const existingSetBonus = await this.setBonusesRepository.findOneBy({
       code: dto.code,
     });
@@ -52,6 +61,7 @@ export class SetBonusesService {
           code: dto.code,
           name: dto.name,
           description: dto.description ?? null,
+          minimumStarterCount: dto.minimumStarterCount ?? null,
           chemistryBonus: dto.chemistryBonus ?? 0,
           laningBonus: dto.laningBonus ?? 0,
           teamFightBonus: dto.teamFightBonus ?? 0,

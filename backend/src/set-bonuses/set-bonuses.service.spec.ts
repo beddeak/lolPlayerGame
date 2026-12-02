@@ -59,6 +59,7 @@ describe('SetBonusesService', () => {
       code: 'BOTTOM_DUO',
       name: 'Bottom Duo',
       description: null,
+      minimumStarterCount: 2,
       requiredPlayerCardIds: [11, 12],
       chemistryBonus: 10,
       laningBonus: 4,

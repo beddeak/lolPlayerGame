@@ -79,16 +79,19 @@ export class LegendsService {
           .map((entrant) => {
             const player = entrant.careerPlayer;
             const candidate = marketByPlayer.get(player.id);
+            const stats = {
+              mechanics: player.currentMechanics,
+              gameSense: player.currentGameSense,
+              laning: player.currentLaning,
+              teamFight: player.currentTeamFight,
+              macro: player.currentMacro,
+              teamPlay: player.currentTeamPlay,
+              mental: player.currentMental,
+              championPool: player.currentChampionPool,
+            };
+            const values = Object.values(stats);
             const overall = Math.round(
-              (player.currentMechanics +
-                player.currentGameSense +
-                player.currentLaning +
-                player.currentTeamFight +
-                player.currentMacro +
-                player.currentTeamPlay +
-                player.currentMental +
-                player.currentChampionPool) /
-                8,
+              values.reduce((sum, value) => sum + value, 0) / values.length,
             );
             return {
               careerPlayerId: player.id,
@@ -98,6 +101,7 @@ export class LegendsService {
               position: player.currentPosition,
               currentAge: player.currentAge,
               overall,
+              stats,
               imageUrl: player.playerCard.imageUrl,
               currentTeam: player.currentTeam ? club(player.currentTeam) : null,
               interestedClubs: teams

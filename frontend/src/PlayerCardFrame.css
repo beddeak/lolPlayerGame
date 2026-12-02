@@ -1,0 +1,362 @@
+/* Player card frame. One silhouette for every ordinary card: clipped shoulders,
+   a stepped waist and a pointed foot. Sizes inside follow the card's own width
+   (cqw), so the same card works at bench size and in the detail view. */
+.card-frame {
+  --team: #7d8a9c;
+  --ink: #05080d;
+  --gold: #f0cd78;
+  --shape: polygon(
+    13% 0,
+    87% 0,
+    100% 6.4%,
+    100% 79%,
+    96.6% 82.2%,
+    96.6% 90.4%,
+    50% 100%,
+    3.4% 90.4%,
+    3.4% 82.2%,
+    0 79%,
+    0 6.4%
+  );
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 5 / 7;
+  container-type: inline-size;
+  isolation: isolate;
+  color: #fff;
+  font-style: normal;
+  line-height: 1;
+  text-align: center;
+  filter: drop-shadow(0 6px 10px #02060ccc);
+}
+.card-frame-rim,
+.card-frame-rim::before,
+.card-frame-face {
+  position: absolute;
+  clip-path: var(--shape);
+}
+/* Outer metal, tinted by the club colour. */
+.card-frame-rim {
+  inset: 0;
+  background: linear-gradient(
+    122deg,
+    color-mix(in oklab, var(--team) 42%, #fff) 0%,
+    color-mix(in oklab, var(--team) 74%, #000) 15%,
+    color-mix(in oklab, var(--team) 34%, var(--ink)) 37%,
+    color-mix(in oklab, var(--team) 72%, #fff) 51%,
+    color-mix(in oklab, var(--team) 44%, #000) 70%,
+    color-mix(in oklab, var(--team) 50%, #fff) 100%
+  );
+}
+/* The gold pinstripe between the metal and the face. */
+.card-frame-rim::before {
+  inset: 2.3cqw;
+  background: linear-gradient(
+    135deg,
+    #fff3c7,
+    #e4b95c 22%,
+    #8a5f1e 47%,
+    #f6dc92 64%,
+    #b88932 83%,
+    #fff3c7
+  );
+  content: "";
+}
+.card-frame-face {
+  inset: 3.1cqw;
+  overflow: hidden;
+  background:
+    radial-gradient(
+      115% 62% at 72% 26%,
+      color-mix(in oklab, var(--team) 84%, #fff) 0%,
+      transparent 64%
+    ),
+    linear-gradient(
+      158deg,
+      color-mix(in oklab, var(--team) 54%, var(--ink)) 0%,
+      color-mix(in oklab, var(--team) 34%, var(--ink)) 52%,
+      color-mix(in oklab, var(--team) 14%, var(--ink)) 100%
+    );
+}
+.card-frame-light {
+  position: absolute;
+  inset: 0;
+  background:
+    repeating-linear-gradient(
+      118deg,
+      transparent 0 6.6cqw,
+      #ffffff0d 6.6cqw 7.8cqw
+    ),
+    linear-gradient(
+      118deg,
+      transparent 33%,
+      #ffffff1f 33% 46%,
+      transparent 46% 52%,
+      #ffffff12 52% 57%,
+      transparent 57%
+    );
+}
+/* A roster photo is a wide half-length shot: fill the tall window from the
+   head down, and let it melt into the plate below and the rating beside it.
+   (Two classes deep, so a host's own `img` rule cannot resize the picture.) */
+.card-frame .card-frame-photo {
+  position: absolute;
+  top: 4%;
+  left: 20%;
+  width: 88%;
+  height: 70%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  border-radius: 0;
+  object-fit: cover;
+  object-position: 50% 0;
+  filter: drop-shadow(0 1cqw 1.8cqw #00000080);
+  -webkit-mask-image:
+    linear-gradient(to bottom, #000 66%, transparent 98%),
+    linear-gradient(to right, transparent 0, #000 15%);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(to bottom, #000 66%, transparent 98%),
+    linear-gradient(to right, transparent 0, #000 15%);
+  mask-composite: intersect;
+}
+.card-frame .card-frame-silhouette {
+  fill: color-mix(in oklab, var(--team) 26%, #eef3f9);
+  opacity: 0.72;
+}
+.card-frame-rating {
+  position: absolute;
+  top: 6%;
+  left: 5%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  box-sizing: border-box;
+  width: 28%;
+  padding: 3.6cqw 1.3cqw 2.4cqw;
+  border-radius: 1.1cqw;
+  background: linear-gradient(155deg, #091321ef, #101b2aed);
+  justify-items: center;
+  text-shadow:
+    0 0.5cqw 1.4cqw #000000b8,
+    0 0 0.4cqw #00000080;
+}
+.card-frame-rating strong {
+  display: grid;
+  width: 100%;
+  container-type: inline-size;
+  justify-items: center;
+  font-family: "Barlow Condensed", "Arial Narrow", sans-serif;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+}
+/* Size the digits against the inside of the badge, including with fallback fonts. */
+.card-frame-rating .live-position-number {
+  font-size: 74cqw;
+  line-height: 1.2;
+  letter-spacing: -0.035em;
+}
+.card-frame-rating .three-digits .live-position-number {
+  font-size: 49cqw;
+}
+.card-frame-rating em {
+  width: 78%;
+  margin-top: 1.6cqw;
+  padding-top: 1.5cqw;
+  border-top: 0.55cqw solid #ffffff80;
+  font:
+    800 max(8.4cqw, 11px) / 1 "Barlow Condensed",
+    "Arial Narrow",
+    sans-serif;
+  font-style: normal;
+  letter-spacing: 0.06em;
+}
+/* Room for the nationality only on a card large enough to read it. */
+.card-frame-rating small {
+  display: none;
+  margin-top: 1.4cqw;
+  font:
+    700 5.2cqw / 1 "Barlow Condensed",
+    "Arial Narrow",
+    sans-serif;
+  letter-spacing: 0.1em;
+  opacity: 0.86;
+}
+@container (min-width: 212px) {
+  .card-frame-rating small {
+    display: block;
+  }
+}
+.card-frame-plate {
+  position: absolute;
+  inset: 66% 0 0;
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  padding-top: 9.6cqw;
+  background: linear-gradient(
+    to bottom,
+    transparent 0,
+    color-mix(in oklab, var(--team) 24%, var(--ink)) 24%,
+    color-mix(in oklab, var(--team) 10%, var(--ink)) 100%
+  );
+}
+.card-frame-plate::before {
+  position: absolute;
+  top: 7.4cqw;
+  right: 10%;
+  left: 10%;
+  height: 0.55cqw;
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  content: "";
+}
+.card-frame-name {
+  max-width: 84%;
+  overflow: hidden;
+  font:
+    800 max(11.4cqw, 13px) / 1.08 "Barlow Condensed",
+    "Noto Sans KR",
+    sans-serif;
+  letter-spacing: 0.02em;
+  text-overflow: ellipsis;
+  text-shadow: 0 0.4cqw 1cqw #000000b0;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+/* A season edition borrows the navy face, silver trim and serif name of the Worlds artwork. */
+.card-frame--legend {
+  --gold: #d5e4fa;
+}
+.card-frame--legend .card-frame-rim {
+  background: linear-gradient(125deg, #fcfdff, #8796ab 17%, #33445e 35%, #edf5ff 55%, #718198 75%, #dbe5f2);
+}
+.card-frame--legend .card-frame-rim::before {
+  background: linear-gradient(145deg, #5b6a82, #eef6ff 32%, #506278 55%, #d8e3f5 78%, #64758f);
+}
+.card-frame--legend .card-frame-face {
+  background: radial-gradient(ellipse at 76% 25%, #58749c, transparent 53%),
+    linear-gradient(145deg, #243f64, #172944 52%, #081527);
+}
+.card-frame--legend .card-frame-plate {
+  background: linear-gradient(transparent, #102440 26%, #081423);
+}
+.card-frame--legend .card-frame-name {
+  font-family: Georgia, "Noto Serif KR", serif;
+  text-transform: none;
+}
+.card-frame-season {
+  margin-top: 2cqw;
+  color: #dbe7f8;
+  background: #102440;
+  font: 700 max(4.8cqw, 9px) / 1.2 Georgia, serif;
+  letter-spacing: 0.16em;
+}
+/* The club emblem sits in a small dark seal, so any logo colour stays readable. */
+.card-frame-emblem {
+  position: absolute;
+  bottom: 2.4%;
+  left: 50%;
+  display: grid;
+  width: 15.5cqw;
+  height: 15.5cqw;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 35%, #1b232e, #080b10 70%);
+  box-shadow:
+    0 0 0 0.55cqw var(--gold),
+    0 0 0 1.1cqw #00000070,
+    0 0.6cqw 1.4cqw #000000a0;
+  place-items: center;
+  transform: translateX(-50%);
+}
+.card-frame-emblem.is-light {
+  background: #f1f4f7;
+}
+.card-frame .card-frame-emblem img {
+  width: 68%;
+  height: 68%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  border-radius: 0;
+  object-fit: contain;
+  object-position: center;
+  filter: none;
+}
+/* A rating lowered by an unfamiliar position keeps its warning on any colour. */
+body.modern-dark .card-frame-rating strong.is-reduced .live-position-number,
+body.modern-dark
+  .training-panel
+  .is-off-position
+  .card-frame
+  .live-position-number {
+  color: #ffb3a4;
+}
+
+/* Hosts. The framed card is the tile itself: the button around it has no
+   surface of its own, and a selected card glows instead of changing colour. */
+body.modern-dark .squad-player-card.squad-player-card--framed {
+  display: grid;
+  height: auto;
+  min-height: 0;
+  padding: 0;
+  overflow: visible;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  clip-path: none;
+  align-content: start;
+  gap: 0.45rem;
+}
+body.modern-dark .squad-player-card.squad-player-card--framed::before {
+  content: none;
+}
+body.modern-dark .squad-player-card.squad-player-card--framed:hover {
+  background: none;
+  transform: translateY(-0.25rem);
+}
+body.modern-dark .squad-player-card.squad-player-card--framed.selected {
+  border: 0;
+  background: none;
+  box-shadow: none;
+  transform: translateY(-0.35rem);
+}
+.squad-player-card--framed.selected .card-frame,
+.squad-player-card--framed.selected .player-card-artwork {
+  filter: drop-shadow(0 0 1.5px #fff3c4) drop-shadow(0 0 9px #f3c552cc)
+    drop-shadow(0 6px 10px #02060ccc);
+}
+.squad-player-card--framed .squad-card-mini-stats {
+  margin-top: 0;
+  padding-top: 0.1rem;
+  border-top: 0;
+}
+.squad-player-card--framed .player-card-artwork {
+  margin-block: 0;
+}
+.detail-card-preview:has(.card-frame) {
+  height: auto;
+  padding: 0.6rem 0 0.2rem;
+  overflow: visible;
+  background: none;
+}
+.detail-card-preview .card-frame {
+  width: min(12rem, 72%);
+}
+body.modern-dark
+  .training-panel
+  .management-player-card.management-player-card--framed {
+  padding: 8px 8px 10px;
+  border-color: #2b3c50;
+  background: #101824;
+}
+.player-modal-visual:has(.card-frame) {
+  padding: 2.4rem 1.6rem 2rem;
+  background: radial-gradient(circle at 50% 34%, #223247, #0c121d 72%);
+}
+.player-modal-visual:has(.card-frame)::before {
+  content: none;
+}
+.player-modal-visual .card-frame {
+  width: min(19rem, 100%);
+}

@@ -768,7 +768,8 @@ export function planBattleActors(
                 ),
             )) &&
           objective.nextAtMs !== null &&
-          objective.nextAtMs - now <= 20_000 &&
+          objective.nextAtMs - now <=
+            20_000 + Math.min(5_000, (actor.input.setTeamworkGain ?? 0) * 60_000) &&
           !(
             actor.plan?.objectiveBackoff?.id === objective.id &&
             actor.plan.objectiveBackoff.untilMs > now

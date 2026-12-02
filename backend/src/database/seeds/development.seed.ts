@@ -127,6 +127,8 @@ async function seedCatalog(
 
     theme.name = themeData.name;
     theme.description = themeData.description;
+    if (typeof themeData.legendEnabled === 'boolean')
+      theme.legendEnabled = themeData.legendEnabled;
     themesByCode.set(themeData.code, await themesRepository.save(theme));
   }
 
@@ -701,6 +703,7 @@ async function seedSetBonuses(
     Object.assign(setBonus, {
       name: setBonusData.name,
       description: setBonusData.description,
+      minimumStarterCount: setBonusData.minimumStarterCount ?? null,
       chemistryBonus: setBonusData.chemistryBonus,
       laningBonus: setBonusData.laningBonus,
       teamFightBonus: setBonusData.teamFightBonus,

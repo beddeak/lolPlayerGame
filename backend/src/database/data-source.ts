@@ -82,6 +82,7 @@ import { AddSeriesDrafts1789596000000 } from './migrations/1789596000000-add-ser
 import { IntermissionFeedback1789682400000 } from './migrations/1789682400000-intermission-feedback';
 import { TacticalReplays1789768800000 } from './migrations/1789768800000-tactical-replays';
 import { TacticalJsonText1789855200000 } from './migrations/1789855200000-tactical-json-text';
+import { SetBonusMinimumStarters1789941600000 } from './migrations/1789941600000-set-bonus-minimum-starters';
 import { MatchTacticalRun } from '../matches/entities/match-tactical-run.entity';
 import { MatchTacticalChunk } from '../matches/entities/match-tactical-chunk.entity';
 
@@ -184,6 +185,7 @@ const dataSource = new DataSource({
     IntermissionFeedback1789682400000,
     TacticalReplays1789768800000,
     TacticalJsonText1789855200000,
+    SetBonusMinimumStarters1789941600000,
   ],
   migrationsTableName: 'migrations',
   ssl: useSsl ? { rejectUnauthorized: true } : undefined,

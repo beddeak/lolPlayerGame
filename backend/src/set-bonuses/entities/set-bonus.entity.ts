@@ -22,6 +22,9 @@ export class SetBonus {
   @Column({ type: 'varchar', length: 255, nullable: true })
   description!: string | null;
 
+  @Column({ type: 'tinyint', unsigned: true, nullable: true })
+  minimumStarterCount!: number | null;
+
   @Column({ type: 'tinyint', unsigned: true, default: 0 })
   chemistryBonus!: number;
 

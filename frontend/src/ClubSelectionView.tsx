@@ -379,7 +379,7 @@ export default function ClubSelectionView({
                   </dl>
                   <div className="club-lineup-title">
                     <h3>주전 선수</h3>
-                    <span>시작 로스터</span>
+                    <span>{selectedClub.managedRosterLabel ?? "시작 로스터"}</span>
                   </div>
                   <div className="club-preview-roster">
                     {POSITIONS.map((position) => {

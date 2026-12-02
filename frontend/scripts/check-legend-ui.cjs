@@ -77,7 +77,15 @@ function harness(file, props, request, overrides = {}) {
       if (name === "./money") return require('./load-source.cjs').loadSource('money');
       if (name === "./market-types") return require('./load-source.cjs').loadSource('market-types');
       if (name === "./types") return require('./load-source.cjs').loadSource('types');
+      if (name === "./edg-synergy") {
+        return {
+          ...require("./load-source.cjs").loadSource("edg-synergy"),
+          useEdgSynergyCatalog: () => require("../../backend/data/development-seed.json").setBonuses,
+        };
+      }
       if (name === "./ClubLogo") return loadClubLogo();
+      if (["./PlayerCardFrame", "./PlayerCardArtwork", "./card-artwork"].includes(name))
+        return require("./load-source.cjs").loadSource(name);
       if (name === "./ClubNewsDrawer") return { __esModule: true, default: function ClubNewsDrawer({ children }) {
         return React.createElement(React.Fragment, null,
           React.createElement("button", { onClick() {} }, "구단 소식"),
@@ -229,9 +237,89 @@ async function emptyMarket() {
   );
   const html = await view.mount();
   assert.match(html, /아직 공개된 이벤트가 없습니다/);
-  assert.doesNotMatch(html, /2099-12-27/);
+  assert.doesNotMatch(html, /2099-12-27|기사단|EDG 선발 시너지/);
   assert.equal(view.form(), undefined);
   assert.ok(calls.every((call) => !call.options?.method));
+}
+
+async function worlds2021Market() {
+  const data = fixture();
+  const event = data.market.events[0];
+  event.theme.code = "WORLDS_2021_EDG";
+  const lineup = require("../../backend/data/development-seed.json").playerCards
+    .filter((card) => card.themeCode === "WORLDS_2021_EDG");
+  assert.deepEqual(lineup.map((card) => card.nickname).sort(), ["Flandre", "Jiejie", "Meiko", "Scout", "Viper"]);
+  const fields = ["mechanics", "gameSense", "laning", "teamFight", "macro", "teamPlay", "mental", "championPool"];
+  event.players = lineup.map((card, index) => {
+    const stats = Object.fromEntries(fields.map((field) => [field, card[field]]));
+    return {
+      ...data.player,
+      nickname: card.nickname,
+      position: card.mainPosition,
+      careerPlayerId: index + 1,
+      playerCardId: index + 1,
+      cardYear: card.cardYear,
+      imageUrl: card.imageUrl,
+      overall: Math.round(Object.values(stats).reduce((sum, value) => sum + value, 0) / fields.length),
+      stats,
+    };
+  });
+  const view = harness("LegendEventsView.tsx", data.props, async (url) =>
+    url.endsWith("legend-events") ? data.market : [],
+  );
+  const html = await view.mount();
+  assert.match(html, /레이캬비크의 기사단/);
+  assert.match(html, /케미 \+8 · 팀플레이 \+4/);
+  assert.match(html, /한타 \+2 · 운영 \+1/);
+  for (const player of event.players) {
+    const button = view.nodes().find((node) =>
+      node.type === "button" && node.props["aria-label"]?.startsWith(player.nickname + " ·"),
+    );
+    assert.ok(button, player.nickname);
+    const card = renderToStaticMarkup(button);
+    assert.match(card, /player-card-artwork--legend/);
+    assert.ok(card.includes(`src="${player.imageUrl}"`));
+    assert.ok(card.includes(`aria-label="OVR ${player.overall}"`));
+    assert.equal([...card.matchAll(/<small>[^<]+<\/small><strong>\d+<\/strong>/g)].length, 8);
+    assert.ok(card.includes(`<small>MECH</small><strong>${player.stats.mechanics}</strong>`));
+    assert.ok(card.includes(`<small>POOL</small><strong>${player.stats.championPool}</strong>`));
+  }
+}
+
+async function ownedEdgCollection() {
+  const data = fixture();
+  const event = data.market.events[0];
+  data.market.events = [];
+  const team = data.career.teams[0];
+  team.code = "EDG";
+  const lineup = require("../../backend/data/development-seed.json").playerCards
+    .filter((card) => card.themeCode === "WORLDS_2021_EDG");
+  team.starters = lineup.map((card, index) => ({
+    careerPlayer: {
+      id: index + 20, playerCardId: index + 1,
+      playerCard: { ...card, id: index + 1, player: { nickname: card.nickname }, theme: { code: card.themeCode } },
+    },
+  }));
+  team.benches = [team.starters.pop()];
+  const view = harness("LegendEventsView.tsx", data.props, async (url) =>
+    url.endsWith("legend-events") ? data.market : [],
+  );
+  const html = await view.mount();
+  assert.match(html, /내 구단 2021 EDG 컬렉션/);
+  assert.equal([...html.matchAll(/class="edg-owned-card"/g)].length, 5);
+  assert.match(html, /내 구단 선발 <strong>4 \/ 5/);
+  assert.doesNotMatch(html, /FREE AGENT|legend-negotiation|계약 제안 보내기/);
+  team.benches[0].careerPlayer.playerCard.theme.code = "WORLDS_2021_TEST";
+  assert.match(view.render(), /아직 공개된 이벤트가 없습니다/);
+  team.benches[0].careerPlayer.playerCard.theme.code = "WORLDS_2021_EDG";
+  team.code = "HLE";
+  assert.match(view.render(), /아직 공개된 이벤트가 없습니다/);
+  team.code = "EDG";
+  event.theme.code = "WORLDS_2021_EDG";
+  data.market.events.push(event);
+  const revealed = view.render();
+  assert.match(revealed, /레이캬비크의 기사단/);
+  assert.doesNotMatch(revealed, /내 구단 2021 EDG 컬렉션/);
 }
 
 async function offerFlow() {
@@ -257,6 +345,14 @@ async function offerFlow() {
   assert.match(html, /Viper/);
   assert.match(html, /GEN/);
   assert.match(html, />94</);
+  assert.match(html, /card-frame--legend/);
+  assert.match(html, /card-frame-season">2021 SEASON</);
+  assert.match(html, /card-frame-silhouette/);
+  data.player.imageUrl = "/player-cards/2021viperEDG.png";
+  const fullArt = view.render();
+  assert.match(fullArt, /player-card-artwork--legend/);
+  assert.match(fullArt, /aria-label="OVR 94"/);
+  assert.doesNotMatch(fullArt, /card-frame--legend|artwork-stats/);
   view.form().props.onSubmit({ preventDefault() {} });
   await settle();
   assert.deepEqual(posts, [
@@ -512,6 +608,8 @@ async function aiClubNews() {
 module.exports = { harness, fixture };
 if (require.main === module) (async () => {
   await emptyMarket();
+  await worlds2021Market();
+  await ownedEdgCollection();
   await offerFlow();
   await unavailable(false);
   await unavailable(true);
@@ -524,7 +622,7 @@ if (require.main === module) (async () => {
   await seasonIntegration();
   await aiClubNews();
   console.log(
-    "Market/season UI checks passed: 12 scenarios (revealed-only market, contract flow, availability, races, retry, required reveal acknowledgement, closed club news dialog, nonblocking club news).",
+    "Market/season UI checks passed: 14 scenarios including five 2021 EDG artworks, the owned collection, starter synergy, event visibility and contract flow.",
   );
 })().catch((error) => {
   console.error(error);

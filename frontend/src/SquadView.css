@@ -21,7 +21,7 @@
 }
 
 .squad-page--league .squad-page-header p:last-child {
-  font-size: 0.85rem;
+  font-size: 0.875rem;
   line-height: 1.6;
 }
 
@@ -128,7 +128,7 @@
 }
 
 .squad-league-banner-copy > small {
-  font-size: 0.6rem;
+  font-size: 0.6875rem;
   font-weight: 700;
   letter-spacing: 0.18em;
   color: #c0cede;
@@ -143,7 +143,7 @@
 
 .squad-league-banner-copy > span {
   margin-top: 0.15rem;
-  font-size: 0.78rem;
+  font-size: 0.75rem;
   color: #c0cede;
 }
 
@@ -151,7 +151,7 @@
   margin-left: auto;
   align-self: flex-start;
   color: #c0cede;
-  font-size: 1.1rem;
+  font-size: 1.125rem;
 }
 
 .squad-page--league .squad-league-switcher button[aria-pressed="true"] {
@@ -187,7 +187,7 @@
 
 .squad-page--league .squad-team-switcher button small {
   min-width: 0;
-  font-size: 0.67rem;
+  font-size: 0.6875rem;
   line-height: 1.5;
 }
 
@@ -201,13 +201,13 @@
 }
 
 .squad-empty-region h2 {
-  font-size: 1.15rem;
+  font-size: 1.125rem;
   line-height: 1.5;
 }
 
 .squad-empty-region p {
   color: var(--text-secondary, #b7c5d6);
-  font-size: 0.85rem;
+  font-size: 0.875rem;
   line-height: 1.7;
 }
 
@@ -233,7 +233,7 @@
 .squad-selected-club p {
   margin: 0.3rem 0 0;
   color: var(--text-secondary, #b7c5d6);
-  font-size: 0.8rem;
+  font-size: 0.75rem;
   line-height: 1.6;
 }
 
@@ -284,6 +284,52 @@
   outline: 2px solid #d8b573;
 }
 
+.squad-edg-synergy {
+  display: grid;
+  gap: 0.7rem;
+  margin-bottom: 1.1rem;
+  padding: 1rem 1.15rem;
+  border: 1px solid #536c85;
+  border-left: 3px solid #c3d7e9;
+  border-radius: 6px;
+  color: #eff5fa;
+  background: linear-gradient(110deg, #1c344b, #101f31 75%);
+}
+
+.squad-edg-synergy-heading,
+.squad-edg-bonuses,
+.squad-edg-bonuses div {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+}
+
+.squad-edg-synergy-heading {
+  justify-content: space-between;
+  gap: 0.35rem 1rem;
+}
+
+.squad-edg-synergy-heading h3 {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.squad-edg-synergy-heading span,
+.squad-edg-synergy p {
+  margin: 0;
+  color: #c6d6e3;
+  font-size: 0.82rem;
+}
+
+.squad-edg-bonuses {
+  gap: 0.35rem 1.25rem;
+  margin: 0;
+}
+
+.squad-edg-bonuses div { gap: 0.4rem; }
+.squad-edg-bonuses dt { color: #c6d6e3; font-size: 0.83rem; }
+.squad-edg-bonuses dd { margin: 0; color: #fff; font-weight: 750; }
+
 .squad-vacant-slot {
   display: flex;
   min-height: 18rem;
@@ -299,12 +345,12 @@
 }
 
 .squad-vacant-slot strong {
-  font-size: 1.15rem;
+  font-size: 1.125rem;
   color: var(--text-primary, #edf3fa);
 }
 
 .squad-vacant-slot span {
-  font-size: 0.78rem;
+  font-size: 0.75rem;
 }
 
 .squad-page--league .bench-card-row {

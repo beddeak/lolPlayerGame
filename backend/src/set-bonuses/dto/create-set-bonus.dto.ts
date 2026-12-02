@@ -44,6 +44,12 @@ export class CreateSetBonusDto {
 
   @IsOptional()
   @IsInt()
+  @Min(SET_BONUS_REQUIREMENT_MIN)
+  @Max(5)
+  minimumStarterCount?: number;
+
+  @IsOptional()
+  @IsInt()
   @Min(SET_BONUS_CHEMISTRY_BONUS_MIN)
   @Max(SET_BONUS_CHEMISTRY_BONUS_MAX)
   chemistryBonus?: number;

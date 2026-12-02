@@ -1,4 +1,5 @@
 import { ConflictException, NotFoundException } from '@nestjs/common';
+import { EntityManager } from 'typeorm';
 import { STARTER_POSITIONS } from '../careers/constants/career.constants';
 import { ChampionArchetype } from '../careers/enums/champion-archetype.enum';
 import { Region } from '../careers/enums/region.enum';
@@ -8,6 +9,7 @@ import { PlayerPersonality } from '../players/enums/player-personality.enum';
 import {
   assessClubCatalog,
   buildClubCareer,
+  readClubCatalog,
   toClubCatalogResponse,
 } from './club-catalog';
 import { ClubRoster } from './entities/club-roster.entity';
@@ -64,6 +66,31 @@ function makeClubs(): Club[] {
 }
 
 describe('club catalog', () => {
+  it('keeps the normal EDG lineup selectable until the complete Worlds team is installed', async () => {
+    const clubs = makeClubs();
+    clubs[0].code = 'EDG';
+    const partialTheme = clubs[0].rosters
+      .slice(1)
+      .map((slot) => slot.playerCard);
+    const manager = {
+      find: jest
+        .fn()
+        .mockResolvedValueOnce(clubs)
+        .mockResolvedValueOnce(partialTheme),
+    } as unknown as EntityManager;
+    const catalog = await readClubCatalog(manager);
+    const edg = toClubCatalogResponse(catalog).clubs.find(
+      (club) => club.code === 'EDG',
+    )!;
+    expect(edg.managedRosterLabel).toBeNull();
+    expect(edg.selectable).toBe(true);
+    expect(
+      buildClubCareer(catalog, 'EDG').teams[0].starters.map(
+        (slot) => slot.playerCardId,
+      ),
+    ).toEqual(clubs[0].rosters.map((slot) => slot.playerCardId));
+  });
+
   it('publishes registered player cards and strength without private growth data', () => {
     const response = toClubCatalogResponse(makeClubs());
     expect(response).toMatchObject({

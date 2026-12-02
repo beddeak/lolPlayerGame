@@ -182,6 +182,13 @@ export function validateDevelopmentSeed(value: unknown): DevelopmentSeedData {
     unique(bonusCodes, bonus.code, `${at}.code`);
     text(bonus.name, `${at}.name`);
     const keys = bonus.requiredPlayerCardKeys;
+    if (
+      Array.isArray(keys) &&
+      typeof bonus.minimumStarterCount === 'number' &&
+      bonus.minimumStarterCount > keys.length
+    ) {
+      errors.push(`${at}.minimumStarterCount: exceeds eligible card count`);
+    }
     if (!Array.isArray(keys))
       errors.push(`${at}.requiredPlayerCardKeys: an array is required`);
     else if (

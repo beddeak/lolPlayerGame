@@ -140,6 +140,7 @@ export interface ActorInput {
   aggression: number;
   risk: number;
   teamwork: number;
+  setTeamworkGain?: number;
 }
 export interface TeamInput {
   sourceTeam?: SimpleMatchTeamInput;

@@ -28,7 +28,7 @@ function loadSquadView(react = React) {
             ? loadClubLogo()
             : name === "./PlayerCardArtwork"
               ? require("./check-card-artwork.cjs").loadArtwork()
-              : ["./card-artwork", "./position-fit", "./types"].includes(name)
+              : ["./card-artwork", "./PlayerCardFrame", "./position-fit", "./types", "./edg-synergy"].includes(name)
                 ? require("./load-source.cjs").loadSource(name.slice(2))
                 : require(name),
     compiled,
@@ -37,6 +37,29 @@ function loadSquadView(react = React) {
   return compiled.exports.default;
 }
 const SquadView = loadSquadView();
+const { EDG_WORLDS_THEME, getEdgSynergy } = require("./load-source.cjs").loadSource("edg-synergy");
+const edgTiers = require("../../backend/data/development-seed.json").setBonuses
+  .filter((bonus) => bonus.code.startsWith(EDG_WORLDS_THEME + "_"));
+const edgSlots = Array.from({ length: 5 }, (_, id) => ({
+  careerPlayer: { playerCardId: id + 1, playerCard: { theme: { code: EDG_WORLDS_THEME } } },
+}));
+for (let count = 0; count <= 5; count++) {
+  const ordinaryViper = { careerPlayer: { playerCardId: 42, playerCard: { theme: { code: "WORLDS_2021_TEST" } } } };
+  const lineup = {
+    starters: [...edgSlots.slice(0, count), ...Array(5 - count).fill(ordinaryViper)],
+    benches: edgSlots.slice(count),
+    activeSetBonuses: edgTiers.filter((tier) => tier.minimumStarterCount <= count),
+  };
+  const synergy = getEdgSynergy(lineup, [...edgTiers].reverse());
+  assert.equal(synergy.count, count);
+  assert.equal(synergy.activeCount, count < 2 ? 0 : count);
+  assert.equal(synergy.next?.minimumStarterCount, count === 5 ? undefined : Math.max(2, count + 1));
+  assert.equal(synergy.totals.chemistryBonus, Math.max(0, count - 1) * 2);
+  assert.equal(synergy.totals.teamPlayBonus, Math.max(0, count - 1));
+  assert.equal(synergy.totals.teamFightBonus, count === 5 ? 2 : 0);
+  assert.equal(synergy.totals.macroBonus, count === 5 ? 1 : 0);
+  assert.equal(getEdgSynergy(lineup, []).tiers.length, lineup.activeSetBonuses.length);
+}
 const statFields = [
   "currentMechanics",
   "currentGameSense",
@@ -365,11 +388,29 @@ async function runInteractionChecks() {
       await settle();
       assert.deepEqual(calls.at(-1), [1, "ADC", 106]);
       assert.equal(h.labeled("선발 5명").props.className, "starting-card-row");
-      const cardImages = h
+      // The card is drawn by the shared frame. Dragging must pick up the
+      // button, never a picture inside it, and a roster photo is requested
+      // without a referrer.
+      const frames = h
         .nodes(h.card(101))
-        .filter((node) => node.type === "img");
+        .filter((node) => node.type?.name === "PlayerCardFrame");
+      assert.equal(frames.length, 1);
+      const frameMarkup = renderToStaticMarkup(
+        React.createElement(frames[0].type, {
+          ...frames[0].props,
+          card: {
+            ...frames[0].props.card,
+            imageUrl: "https://photos.example/player.png",
+          },
+        }),
+      );
+      const cardImages = frameMarkup.match(/<img[^>]*>/g) ?? [];
       assert.ok(cardImages.length);
-      assert.ok(cardImages.every((node) => node.props.draggable === false));
+      assert.ok(cardImages.every((tag) => /draggable="false"/.test(tag)));
+      assert.match(
+        frameMarkup,
+        /<img[^>]*class="card-frame-photo"[^>]*referrerPolicy="no-referrer"|<img[^>]*referrerPolicy="no-referrer"[^>]*class="card-frame-photo"/i,
+      );
       h.unmount();
     },
   );

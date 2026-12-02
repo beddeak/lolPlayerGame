@@ -27,14 +27,7 @@ export interface AuthResponse {
   account: Account;
 }
 
-export interface PlayerCard {
-  id: number;
-  playerId: number;
-  themeId: number;
-  cardYear: number;
-  startingAge: number;
-  imageUrl: string | null;
-  mainPosition: Position;
+export interface PlayerCardStats {
   mechanics: number;
   gameSense: number;
   laning: number;
@@ -43,6 +36,16 @@ export interface PlayerCard {
   teamPlay: number;
   mental: number;
   championPool: number;
+}
+
+export interface PlayerCard extends PlayerCardStats {
+  id: number;
+  playerId: number;
+  themeId: number;
+  cardYear: number;
+  startingAge: number;
+  imageUrl: string | null;
+  mainPosition: Position;
   personality: string;
   player: {
     id: number;
@@ -144,6 +147,12 @@ export interface CareerTeam {
     code?: string;
     name?: string;
     description?: string | null;
+    minimumStarterCount?: number | null;
+    chemistryBonus?: number;
+    teamPlayBonus?: number;
+    teamFightBonus?: number;
+    macroBonus?: number;
+    laningBonus?: number;
   }>;
   starters: CareerRoster[];
   benches: CareerRoster[];
@@ -237,6 +246,7 @@ export interface LegendMarketPlayer {
   position: Position;
   currentAge: number;
   overall: number;
+  stats?: PlayerCardStats;
   imageUrl: string | null;
   currentTeam: { id: number; code: string; name: string } | null;
   interestedClubs: Array<{ id: number; code: string; name: string }>;
@@ -728,6 +738,7 @@ export interface Club {
   selectable: boolean;
   unavailableReason: string | null;
   startingStrength: number | null;
+  managedRosterLabel?: string | null;
   starters: Array<{ position: Position; playerCard: PlayerCard }>;
   benches: Array<{ playerCard: PlayerCard }>;
 }

@@ -157,7 +157,7 @@ describe('complete seed preflight before database access', () => {
     ).not.toThrow();
   });
 
-  it('validates the current authored catalog and restored T1 references', () => {
+  it('validates the authored T1 roster and reserves the five EDG Worlds cards for legend reveals', () => {
     const data = validateDevelopmentSeed(
       JSON.parse(
         readFileSync(
@@ -173,6 +173,31 @@ describe('complete seed preflight before database access', () => {
     );
     const cardKeys = new Set(data.playerCards.map((card) => card.key));
     expect(keys.every((key) => cardKeys.has(key))).toBe(true);
+    const theme = data.themes.find((entry) => entry.code === 'WORLDS_2021_EDG');
+    expect(theme?.legendEnabled).toBe(true);
+    const champions = data.playerCards.filter(
+      (card) => card.themeCode === theme?.code,
+    );
+    expect(
+      champions.map(({ nickname, mainPosition }) => [nickname, mainPosition]),
+    ).toEqual([
+      ['Flandre', 'TOP'],
+      ['Jiejie', 'JUNGLE'],
+      ['Scout', 'MID'],
+      ['Viper', 'ADC'],
+      ['Meiko', 'SUPPORT'],
+    ]);
+    for (const card of champions) {
+      expect(card.cardYear).toBe(2021);
+      expect(card.imageUrl).toBe(
+        `/player-cards/2021${card.nickname.toLowerCase()}EDG.png`,
+      );
+      expect(keys).not.toContain(card.key);
+    }
+    expect(
+      data.themes.find((entry) => entry.code === 'WORLDS_2021_TEST')
+        ?.legendEnabled,
+    ).toBe(false);
     expect(
       data.teams
         .find((team) => team.code === 'T1')

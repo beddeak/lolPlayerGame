@@ -36,8 +36,8 @@
 .legend-event-heading p {
   color: #987025;
   letter-spacing: 0.13em;
-  font-size: 0.7rem;
-  font-weight: 900;
+  font-size: 0.6875rem;
+  font-weight: 700;
   margin: 0 0 0.4rem;
 }
 .legend-hero h1 {
@@ -46,7 +46,7 @@
   letter-spacing: -0.055em;
 }
 .legend-hero > div > span {
-  font-size: 0.83rem;
+  font-size: 0.875rem;
   color: #687888;
   line-height: 1.7;
 }
@@ -58,11 +58,11 @@
 }
 .legend-date small {
   color: #8b7956;
-  font-size: 0.62rem;
+  font-size: 0.6875rem;
   letter-spacing: 0.1em;
 }
 .legend-date strong {
-  font-size: 1.1rem;
+  font-size: 1.125rem;
 }
 .legend-date button {
   padding: 0.6rem;
@@ -75,6 +75,9 @@
   grid-template-columns: minmax(0, 1fr) 320px;
   gap: 1.5rem;
   align-items: start;
+}
+.legend-layout.legend-layout--collection {
+  grid-template-columns: minmax(0, 1fr);
 }
 .legend-events {
   display: grid;
@@ -94,17 +97,17 @@
   margin-bottom: 1.4rem;
 }
 .legend-event-heading h2 {
-  font-size: 1.2rem;
+  font-size: 1.25rem;
   margin: 0;
 }
 .legend-event-heading > span {
-  font-size: 0.67rem;
+  font-size: 0.6875rem;
   color: #70808e;
   white-space: nowrap;
 }
 .legend-cards {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 140px), 1fr));
   gap: 0.8rem;
 }
 .legend-player-card {
@@ -129,60 +132,8 @@
     0 8px 20px #6e571318;
   transform: translateY(-3px);
 }
-.legend-card-rating {
-  align-self: start;
-  display: grid;
-  text-align: left;
-  position: relative;
-  z-index: 1;
-}
-.legend-card-rating strong {
-  font:
-    900 2rem "Barlow Condensed",
-    sans-serif;
-  line-height: 1;
-}
-.legend-card-rating span {
-  font-size: 0.55rem;
-  letter-spacing: 0.04em;
-  margin-top: 0.3rem;
-}
-.legend-card-portrait {
-  width: 100%;
-  height: 100px;
-  position: relative;
-  margin-top: -1.4rem;
-  overflow: hidden;
-}
-.legend-card-portrait > span {
-  display: block;
-  font:
-    800 6rem "Barlow Condensed",
-    sans-serif;
-  color: #d1b87380;
-  line-height: 1;
-  text-align: center;
-}
-.legend-card-portrait img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-}
-.legend-card-year {
-  font-size: 0.52rem;
-  letter-spacing: 0.17em;
-  color: #8c723e;
-  margin: 0.6rem 0 0.25rem;
-}
-.legend-card-name {
-  font-size: clamp(0.85rem, 1.3vw, 1.2rem);
-  max-width: 100%;
-  overflow-wrap: anywhere;
-}
 .legend-card-status {
-  font-size: 0.54rem;
+  font-size: 0.6875rem;
   letter-spacing: 0.08em;
   margin-top: 0.6rem;
   padding-top: 0.55rem;
@@ -207,13 +158,13 @@
 }
 .legend-target p {
   color: #977126;
-  font-size: 0.65rem;
-  font-weight: 800;
+  font-size: 0.6875rem;
+  font-weight: 700;
   margin: 0 0 0.8rem;
 }
 .legend-target > span {
   color: #718393;
-  font-size: 0.68rem;
+  font-size: 0.6875rem;
 }
 .legend-target h2 {
   margin: 0.4rem 3.5rem 0 0;
@@ -233,7 +184,7 @@
 }
 .legend-target strong small {
   text-align: center;
-  font: 800 0.5rem sans-serif;
+  font: 800 0.6875rem sans-serif;
   letter-spacing: 0.16em;
   margin-top: 0.2rem;
 }
@@ -244,11 +195,11 @@
   border-bottom: 1px solid #e3eaf0;
 }
 .legend-negotiation h3 {
-  font-size: 0.9rem;
+  font-size: 0.875rem;
   margin: 0 0 0.8rem;
 }
 .legend-negotiation p {
-  font-size: 0.7rem;
+  font-size: 0.6875rem;
   line-height: 1.7;
   color: #708291;
 }
@@ -260,8 +211,8 @@
 .legend-interest > div > span {
   background: #eef4f8;
   padding: 0.4rem 0.55rem;
-  font-size: 0.66rem;
-  font-weight: 900;
+  font-size: 0.6875rem;
+  font-weight: 700;
   color: #365a78;
 }
 .legend-offer-form fieldset {
@@ -272,8 +223,8 @@
   gap: 0.85rem;
 }
 .legend-offer-form label {
-  font-size: 0.73rem;
-  font-weight: 800;
+  font-size: 0.75rem;
+  font-weight: 700;
   display: grid;
   gap: 0.35rem;
 }
@@ -303,7 +254,7 @@
   padding: 0.85rem;
   background: #1768a8;
   color: white;
-  font-size: 0.8rem;
+  font-size: 0.75rem;
 }
 .legend-negotiation .legend-validation {
   color: #b43f32;
@@ -311,7 +262,7 @@
 .legend-notice {
   padding: 1rem;
   margin-bottom: 1rem;
-  font-size: 0.8rem;
+  font-size: 0.75rem;
   background: #fff0ec;
   color: #a43e30;
   border: 1px solid #f0c7bd;
@@ -324,16 +275,16 @@
   color: #698093;
 }
 .legend-empty > span {
-  font-size: 0.7rem;
+  font-size: 0.6875rem;
   letter-spacing: 0.15em;
   color: #a58348;
 }
 .legend-empty h2 {
   color: #294359;
-  font-size: 1.2rem;
+  font-size: 1.25rem;
 }
 .legend-empty p {
-  font-size: 0.8rem;
+  font-size: 0.75rem;
 }
 .legend-empty button {
   width: auto;
@@ -375,3 +326,146 @@
     flex-direction: column;
   }
 }
+
+.legend-market section.legend-event.legend-event--edg {
+  --edg-text: #f0f5ff;
+  --edg-muted: #b3c7e1;
+  --edg-stroke: #435778;
+  padding: clamp(1rem, 2.2vw, 2rem);
+  border: 1px solid var(--edg-stroke);
+  border-top: 3px solid #b4c6dd;
+  border-radius: 8px;
+  color: var(--edg-text);
+  background: radial-gradient(ellipse at 48% 45%, #1c3656, transparent 70%),
+    linear-gradient(120deg, #16283f, #0b182a 52%, #172c45);
+}
+.edg-market-heading {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.85rem 1.1rem;
+  margin-bottom: 1.4rem;
+  padding-bottom: 1.15rem;
+  border-bottom: 1px solid var(--edg-stroke);
+}
+.edg-market-heading > div {
+  flex: 1 1 13rem;
+}
+.legend-market .edg-market-heading h2 {
+  margin: 0.12rem 0 0.25rem;
+  color: var(--edg-text);
+  font: 700 clamp(1.45rem, 2.5vw, 2.15rem) / 1.25 "Noto Sans KR", sans-serif;
+  letter-spacing: -0.06em;
+}
+.legend-market .edg-market-heading p {
+  margin: 0;
+  color: #d1e0f1;
+  font: 700 0.76rem / 1.3 "Barlow Condensed", sans-serif;
+  letter-spacing: 0.15em;
+}
+.legend-market .edg-market-heading :is(small, div > span) {
+  color: var(--edg-muted);
+  font-size: 0.75rem;
+}
+.edg-market-shield {
+  --shield: polygon(5% 8%, 50% 0%, 95% 8%, 92% 60%, 80% 78%, 50% 100%, 20% 78%, 8% 60%);
+  position: relative;
+  display: grid;
+  width: clamp(3rem, 5vw, 4.3rem);
+  aspect-ratio: 0.83;
+  place-items: center;
+  clip-path: var(--shield);
+  background: linear-gradient(135deg, #f7fbff 5%, #617a9b 35%, #e2ebf6 72%, #7790a9);
+}
+.edg-market-shield::before {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  clip-path: var(--shield);
+  background: linear-gradient(145deg, #293c55, #0a1422);
+}
+.edg-market-shield .club-logo {
+  position: relative;
+  width: 69%;
+  height: 66%;
+  background: none;
+  border: 0;
+}
+.edg-market-shield .club-logo img { object-fit: contain; }
+.legend-event--edg .legend-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 128px), 1fr));
+  align-items: start;
+  gap: clamp(0.5rem, 1.25vw, 1.2rem);
+}
+.legend-market .legend-event--edg :is(.legend-player-card, .edg-owned-card) {
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 0.4rem 0.2rem 0.55rem;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  background: transparent;
+  box-shadow: none;
+}
+.legend-market .legend-event--edg .legend-player-card:is(:focus-visible, [aria-pressed="true"]),
+.legend-market .legend-event--edg .legend-player-card:hover:not(:disabled) {
+  border-color: #91abca;
+  background: #243a54;
+}
+.legend-event--edg .player-card-artwork { max-width: 245px; }
+.legend-market .legend-event--edg :is(.legend-card-status, figcaption) {
+  width: auto;
+  margin: 0.6rem 0 0;
+  padding: 0;
+  border: 0;
+  color: #d5e3f3;
+  font: 600 0.68rem / 1.5 "Noto Sans KR", sans-serif;
+  text-align: center;
+}
+.edg-market-synergy {
+  margin-top: 1.3rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--edg-stroke);
+}
+.edg-market-synergy header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.35rem;
+}
+.legend-market .edg-market-synergy h3 { margin: 0; font-size: 0.88rem; color: var(--edg-text); }
+.legend-market .edg-market-synergy header > span { font-size: 0.73rem; color: var(--edg-muted); }
+.edg-market-synergy ol {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 115px), 1fr));
+  gap: 0.65rem;
+  margin: 0.7rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.edg-market-synergy li {
+  display: grid;
+  gap: 0.15rem;
+  align-content: start;
+  padding-top: 0.45rem;
+  border-top: 2px solid var(--edg-stroke);
+}
+.edg-market-synergy li.is-active { border-color: #c4d9f0; }
+.legend-market .edg-market-synergy li strong { color: var(--edg-text); font-size: 0.75rem; }
+.legend-market .edg-market-synergy li span { color: var(--edg-muted); font-size: 0.7rem; }
+
+.legend-negotiation--edg {
+  --edg-detail: #41586d;
+  --edg-rating: #235478;
+}
+body.modern-dark .legend-negotiation--edg {
+  --edg-detail: #bbccdf;
+  --edg-rating: #a7cfff;
+}
+.legend-market .legend-negotiation--edg :is(p, .legend-target > span) { color: var(--edg-detail); }
+.legend-market .legend-negotiation--edg .legend-target > strong { color: var(--edg-rating); }

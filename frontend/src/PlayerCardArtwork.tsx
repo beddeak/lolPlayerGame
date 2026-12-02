@@ -1,5 +1,5 @@
 import type { CareerPlayer, PlayerCard } from "./types";
-import { hasCardArtwork } from "./card-artwork";
+import { artworkStats, hasCardArtwork } from "./card-artwork";
 import "./PlayerCardArtwork.css";
 
 // Matches the supplied Worlds 2021 shield. No changes to the source image.
@@ -39,17 +39,6 @@ function LegendEffects() {
   );
 }
 
-const STATS = [
-  ["MECH", "mechanics", "currentMechanics"],
-  ["SENSE", "gameSense", "currentGameSense"],
-  ["LANE", "laning", "currentLaning"],
-  ["FIGHT", "teamFight", "currentTeamFight"],
-  ["MACRO", "macro", "currentMacro"],
-  ["TEAM", "teamPlay", "currentTeamPlay"],
-  ["MENTAL", "mental", "currentMental"],
-  ["POOL", "championPool", "currentChampionPool"],
-] as const;
-
 export default function PlayerCardArtwork({
   card,
   player,
@@ -57,22 +46,41 @@ export default function PlayerCardArtwork({
   card: PlayerCard;
   player?: CareerPlayer;
 }) {
-  const stats = STATS.map(([label, base, current]) => ({
-    label,
-    value: player?.[current] ?? card[base],
-  }));
+  const stats = artworkStats(card, player);
   const overall = Math.round(
     stats.reduce((sum, stat) => sum + stat.value, 0) / stats.length,
   );
-  const legend = hasCardArtwork(card);
+  return (
+    <CardArtworkFace
+      imageUrl={card.imageUrl!}
+      nickname={card.player.nickname}
+      year={card.cardYear}
+      overall={overall}
+      stats={stats}
+    />
+  );
+}
+
+export function CardArtworkFace({
+  imageUrl, nickname, year, overall, onError, stats,
+}: {
+  imageUrl: string;
+  nickname: string;
+  year: number;
+  overall: number;
+  onError?: () => void;
+  stats?: ReturnType<typeof artworkStats>;
+}) {
+  const legend = hasCardArtwork({ imageUrl });
   return (
     <span
       className={`player-card-artwork${legend ? " player-card-artwork--legend" : ""}`}
     >
       <img
         draggable={false}
-        src={card.imageUrl!}
-        alt={`${card.player.nickname} · ${card.cardYear} 선수 카드`}
+        src={imageUrl}
+        alt={`${nickname} · ${year} 선수 카드`}
+        onError={onError}
       />
       {legend && <LegendEffects />}
       <span
@@ -81,14 +89,16 @@ export default function PlayerCardArtwork({
       >
         {overall}
       </span>
-      <span className="artwork-stats">
-        {stats.map(({ label, value }) => (
-          <span key={label}>
-            <small>{label}</small>
-            <strong>{value}</strong>
-          </span>
-        ))}
-      </span>
+      {stats && (
+        <span className="artwork-stats">
+          {stats.map(({ label, value }) => (
+            <span key={label}>
+              <small>{label}</small>
+              <strong>{value}</strong>
+            </span>
+          ))}
+        </span>
+      )}
     </span>
   );
 }
