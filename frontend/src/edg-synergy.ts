@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import { apiRequest } from "./api";
 import type { CareerTeam } from "./types";
 
+export { edgMatchPlayer } from "./position-fit";
+
 export const EDG_WORLDS_THEME = "WORLDS_2021_EDG";
 
 export interface SynergyBonuses {

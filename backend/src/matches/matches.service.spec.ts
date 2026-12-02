@@ -144,6 +144,21 @@ describe('MatchesService', () => {
 
   let service: MatchesService;
 
+  it('adds five to all eight match stats only for a complete EDG lineup', () => {
+    const cardIds = teamA.rosters.filter((r) => r.starterPosition).map((r) => r.careerPlayer.playerCardId);
+    const set = { code: 'WORLDS_2021_EDG_5', requirements: cardIds.map((playerCardId) => ({ playerCardId })) } as SetBonus;
+    const prepare = (sets: SetBonus[]) => service['toSimulationInput'](teamA, sets).players;
+    const base = prepare([]);
+    const boosted = prepare([set]);
+    for (const [index, player] of boosted.entries()) {
+      for (const stat of ['mechanics', 'gameSense', 'laning', 'teamFight', 'macro', 'teamPlay', 'mental', 'championPool'] as const) {
+        expect(player[stat]).toBe(Math.min(119, base[index][stat] + 5));
+      }
+    }
+    expect(prepare([{ ...set, requirements: [...set.requirements.slice(1), { ...set.requirements[0], playerCardId: -1 }] }])).toEqual(base);
+    expect(prepare([])).toEqual(base);
+  });
+
   beforeEach(async () => {
     jest.clearAllMocks();
 

@@ -312,9 +312,9 @@ export default function TrainingPanel({
     label: string,
     assigned?: Position,
   ) {
-    const displayPlayer = playerForPositionDisplay(player, assigned);
+    const displayPlayer = playerForPositionDisplay(player, assigned, team);
     const overall = positionDisplayOverall(displayPlayer);
-    const reduced = displayPlayer !== player;
+    const reduced = assigned != null && positionFit(player, assigned).penalty > 0;
     return (
       <button
         type="button"
@@ -700,11 +700,11 @@ export default function TrainingPanel({
               <strong
                 className="live-position-number"
                 key={positionDisplayOverall(
-                  playerForPositionDisplay(selectedPlayer, selectedPosition),
+                  playerForPositionDisplay(selectedPlayer, selectedPosition, team),
                 )}
               >
                 {positionDisplayOverall(
-                  playerForPositionDisplay(selectedPlayer, selectedPosition),
+                  playerForPositionDisplay(selectedPlayer, selectedPosition, team),
                 )}
               </strong>
             </p>
@@ -722,6 +722,7 @@ export default function TrainingPanel({
                 const displayPlayer = playerForPositionDisplay(
                   player,
                   selectedPosition,
+                  team,
                 );
                 const choice = trainingChoice(player);
                 const adaptation = adaptationPosition(player);

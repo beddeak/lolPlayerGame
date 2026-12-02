@@ -5362,7 +5362,7 @@
     {
       "code": "WORLDS_2021_EDG_5",
       "name": "2021 EDG · 5인 우승 라인업",
-      "description": "2021 EDG 우승 카드 5명 이상 선발 시 팀 케미 +2, 팀플레이 +1, 한타 +2, 운영 +1. 하위 단계와 누적됩니다.",
+      "description": "2021 EDG 우승 카드 5명 이상 선발 시 선발 전원의 전체 능력치 +5, 팀 케미 +2, 팀플레이 +1, 한타 +2, 운영 +1. 하위 단계와 누적됩니다.",
       "requiredPlayerCardKeys": [
         "edg_flandre_worlds_2021",
         "edg_jiejie_worlds_2021",

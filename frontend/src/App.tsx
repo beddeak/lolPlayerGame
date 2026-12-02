@@ -1051,6 +1051,7 @@ function CareerDashboard({
     ? playerForPositionDisplay(
         detailRoster.careerPlayer,
         detailRoster.starterPosition,
+        managedTeam,
       )
     : undefined;
   const selectedTeam = managedTeam;
@@ -1062,7 +1063,7 @@ function CareerDashboard({
       (total, roster) =>
         total +
         positionDisplayOverall(
-          playerForPositionDisplay(roster.careerPlayer, roster.starterPosition),
+          playerForPositionDisplay(roster.careerPlayer, roster.starterPosition, selectedTeam),
         ),
       0,
     ) / Math.max(selectedTeam.starters.length, 1),

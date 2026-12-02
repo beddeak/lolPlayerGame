@@ -10,7 +10,7 @@ import PlayerCardArtwork, { CardArtworkFace } from "./PlayerCardArtwork";
 import PlayerCardFrame from "./PlayerCardFrame";
 import ClubLogo from "./ClubLogo";
 import { artworkStats, hasCardArtwork } from "./card-artwork";
-import { EDG_WORLDS_THEME, getEdgSynergy, useEdgSynergyCatalog } from "./edg-synergy";
+import { edgMatchPlayer, EDG_WORLDS_THEME, getEdgSynergy, useEdgSynergyCatalog } from "./edg-synergy";
 import { DEFAULT_ANNUAL_SALARY, formatMoney } from "./money";
 import { POSITIONS } from "./types";
 import type {
@@ -119,6 +119,7 @@ function EdgMarketSynergy({ team }: { team: CareerTeam }) {
             <li key={minimumStarterCount} className={synergy.count >= minimumStarterCount ? "is-active" : ""}>
               <strong>{minimumStarterCount}명</strong>
               <span>케미 +{totals.chemistryBonus} · 팀플레이 +{totals.teamPlayBonus}</span>
+              {minimumStarterCount === 5 && <span>전체 능력치 +5</span>}
               {totals.teamFightBonus > 0 && <span>한타 +{totals.teamFightBonus} · 운영 +{totals.macroBonus}</span>}
             </li>
           ))}
@@ -339,7 +340,7 @@ export default function LegendEventsView({
                 <div className="legend-cards">
                   {edgCollection.map((player) => (
                     <figure key={player.id} className="edg-owned-card">
-                      <PlayerCardArtwork card={player.playerCard} player={player} />
+                      <PlayerCardArtwork card={player.playerCard} player={edgMatchPlayer(player, managed)} />
                       <figcaption>{managed.code} 소속 · {player.playerCard.mainPosition}</figcaption>
                     </figure>
                   ))}

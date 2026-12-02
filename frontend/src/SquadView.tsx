@@ -546,6 +546,7 @@ function EdgSquadSynergy({ team }: { team: CareerTeam }) {
       </div>
       {activeCount > 0 && (
         <dl className="squad-edg-bonuses" aria-label="경기에 적용되는 보너스">
+          {activeCount === 5 && <div><dt>전체 능력치</dt><dd>+5</dd></div>}
           {stats.filter(([, key]) => totals[key] > 0).map(([name, key]) => (
             <div key={key}><dt>{name}</dt><dd>+{totals[key]}</dd></div>
           ))}
@@ -585,6 +586,7 @@ function SquadPlayerCard({
   const player = playerForPositionDisplay(
     roster.careerPlayer,
     roster.starterPosition,
+    club,
   );
   const card = player.playerCard;
 
@@ -631,6 +633,7 @@ function SquadPlayerDetail({
   const player = playerForPositionDisplay(
     roster.careerPlayer,
     roster.starterPosition,
+    club,
   );
   const card = player.playerCard;
 

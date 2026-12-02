@@ -1,3 +1,4 @@
+import { PLAYER_CARD_BASE_STAT_FIELDS, PLAYER_CARD_STAT_MAX } from '../players/constants/player-card.constants';
 import {
   BadRequestException,
   ConflictException,
@@ -292,24 +293,31 @@ export class MatchesService {
       );
     }
 
+    const activeSetBonuses = findActiveSetBonuses(
+      setBonuses, starters.map((starter) => starter.careerPlayer.playerCardId),
+    ).map(toSetBonusSnapshot);
+    const edgFullLineup = activeSetBonuses.some((bonus) => bonus.code === 'WORLDS_2021_EDG_5');
     return {
       teamId: careerTeam.id,
       teamCode: careerTeam.code,
       teamStrategy: careerTeam.teamStrategy,
       strategyProficiency,
       chemistry: careerTeam.chemistry,
-      activeSetBonuses: findActiveSetBonuses(
-        setBonuses,
-        starters.map((starter) => starter.careerPlayer.playerCardId),
-      ).map((setBonus) => toSetBonusSnapshot(setBonus)),
-      players: starters.map((starter) =>
-        this.toPlayerStats(
+      activeSetBonuses,
+      players: starters.map((starter) => {
+        const stats = this.toPlayerStats(
           starter.careerPlayer,
           starter.starterPosition!,
           starter.playerInstruction,
           starter.championArchetype,
-        ),
-      ),
+        );
+        if (edgFullLineup) {
+          for (const key of PLAYER_CARD_BASE_STAT_FIELDS) {
+            stats[key] = Math.min(PLAYER_CARD_STAT_MAX, stats[key] + 5);
+          }
+        }
+        return stats;
+      }),
     };
   }
 
